@@ -1,0 +1,185 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600&family=Plus+Jakarta+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ── TOKENS ─────────────────────────────────────────── */
+:root {
+  --day-bg:       #FAFAFA;   --night-bg:       #080807;
+  --day-bg2:      #F2F0EC;   --night-bg2:      #111110;
+  --day-text:     #0D0D0D;   --night-text:     #F0EDE8;
+  --day-muted:    #888888;   --night-muted:    rgba(240,237,232,0.42);
+  --day-border:   rgba(13,13,13,0.10);
+  --night-border: rgba(240,237,232,0.08);
+  --day-surf:     rgba(255,255,255,0.92);
+  --night-surf:   rgba(14,13,11,0.92);
+  --day-surfbd:   rgba(13,13,13,0.09);
+  --night-surfbd: rgba(240,237,232,0.10);
+
+  --ember:  #E05A1F;
+  --amber:  #D4933A;
+  --veg:    #22C55E;
+  --nonveg: #EF4444;
+
+  --font-display: 'Geist', sans-serif;
+  --font-body:    'Plus Jakarta Sans', sans-serif;
+  --font-label:   'Space Grotesk', sans-serif;
+
+  --bg:     var(--day-bg);      --bg2:    var(--day-bg2);
+  --text:   var(--day-text);    --muted:  var(--day-muted);
+  --border: var(--day-border);  --surf:   var(--day-surf);
+  --surfbd: var(--day-surfbd);
+}
+
+[data-theme="dark"] {
+  --bg:     var(--night-bg);    --bg2:    var(--night-bg2);
+  --text:   var(--night-text);  --muted:  var(--night-muted);
+  --border: var(--night-border);--surf:   var(--night-surf);
+  --surfbd: var(--night-surfbd);
+}
+
+html {
+  background: var(--bg); color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Theme transitions — smooth except canvas */
+*, *::before, *::after {
+  transition: background-color 0.32s ease, color 0.32s ease, border-color 0.32s ease;
+}
+canvas, canvas * { transition: none !important; }
+
+/* ── GRAIN ──────────────────────────────────────────── */
+body::before {
+  content: ''; position: fixed; inset: 0;
+  pointer-events: none; z-index: 9999; opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.85s steps(1) infinite;
+}
+@keyframes grain {
+  0%,100%{transform:translate(0,0)}    14%{transform:translate(-2%,3%)}
+  28%{transform:translate(3%,-2%)}     42%{transform:translate(-3%,1%)}
+  57%{transform:translate(2%,3%)}      71%{transform:translate(-1%,-3%)}
+  85%{transform:translate(4%,1%)}
+}
+
+/* ── UTILITIES ──────────────────────────────────────── */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-thumb { background: var(--ember); border-radius: 9999px; }
+
+/* ── MARQUEE ────────────────────────────────────────── */
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.marquee-track { animation: marquee 32s linear infinite; }
+.marquee-track:hover { animation-play-state: paused; }
+
+/* ── GLASS CARD ─────────────────────────────────────── */
+.glass-card {
+  background: var(--surf);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: none; position: relative; overflow: hidden;
+}
+.glass-card::before {
+  content: ''; position: absolute; inset: 0;
+  border-radius: inherit; padding: 1px;
+  background: linear-gradient(145deg,
+    rgba(224,90,31,0.28) 0%, rgba(212,147,58,0.08) 30%,
+    rgba(212,147,58,0) 55%, rgba(224,90,31,0.18) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ── PAGE TRANSITION CURTAIN ────────────────────────── */
+.curtain {
+  position: fixed; inset: 0; z-index: 9998;
+  background: var(--bg);
+  transform: scaleY(0); transform-origin: bottom;
+  pointer-events: none;
+}
+
+/* ── REDUCED MOTION ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .marquee-track { animation: none; }
+}
+
+/* ── SCROLL INDICATOR ───────────────────────────────── */
+@keyframes scrollFade {
+  0%,100%{opacity:0.25; transform:scaleY(0.5); transform-origin:top}
+  50%{opacity:0.7; transform:scaleY(1); transform-origin:top}
+}
+
+/* ── SHARED PULSE DOT (used in section eyebrows) ────── */
+@keyframes pulseDot {
+  0%   { box-shadow: 0 0 0 0   rgba(224,90,31,0.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(224,90,31,0);    }
+  100% { box-shadow: 0 0 0 0   rgba(224,90,31,0);    }
+}
+
+/* ── HYPER SPIN ICON ────────────────────────────────── */
+@keyframes iconSpin {
+  from{transform:rotate(0deg)} to{transform:rotate(360deg)}
+}
+
+/* ── FLOATING TEXT (independent per word) ───────────── */
+@keyframes floatWord1 {
+  0%   { transform: translateY(0px) rotate(0deg); }
+  50%  { transform: translateY(-6px) rotate(0.4deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+@keyframes floatWord2 {
+  0%   { transform: translate(0px, 0px) rotate(0deg); }
+  50%  { transform: translate(12px, -16px) rotate(-1deg); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+.float-word-1 {
+  animation: floatWord1 5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.float-word-2 {
+  animation: floatWord2 2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  animation-delay: -1s;
+}
+
+/* ── ZERO GRAVITY FLOAT (Thali plate) ──────────────── */
+@keyframes zeroGravity {
+  0%   { transform: translate(-50%, -50%) translateY(0px)   translateX(0px)   rotate(0deg);    }
+  20%  { transform: translate(-50%, -50%) translateY(-10px)  translateX(4px)   rotate(0.8deg);  }
+  40%  { transform: translate(-50%, -50%) translateY(-16px)  translateX(-3px)  rotate(-0.5deg); }
+  60%  { transform: translate(-50%, -50%) translateY(-6px)   translateX(-5px)  rotate(0.6deg);  }
+  80%  { transform: translate(-50%, -50%) translateY(-14px)  translateX(3px)   rotate(-0.4deg); }
+  100% { transform: translate(-50%, -50%) translateY(0px)    translateX(0px)   rotate(0deg);    }
+}
+.zero-gravity-float {
+  animation: zeroGravity 8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+/* ── BUTTON PULSES ──────────────────────────────────── */
+@keyframes pulseSwiggy {
+  0%   { box-shadow: 0 0 0 0 rgba(252, 128, 25, 0.5); }
+  50%  { box-shadow: 0 0 0 14px rgba(252, 128, 25, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(252, 128, 25, 0); }
+}
+.pulse-swiggy {
+  animation: pulseSwiggy 2.2s infinite ease-out;
+}
+
+@keyframes pulseZomato {
+  0%   { box-shadow: 0 0 0 0 rgba(226, 55, 68, 0.5); }
+  50%  { box-shadow: 0 0 0 14px rgba(226, 55, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(226, 55, 68, 0); }
+}
+.pulse-zomato {
+  animation: pulseZomato 2.2s infinite ease-out;
+}
